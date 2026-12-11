@@ -14,9 +14,10 @@ boolean canShoot = true; // can the player shoot
 int shotInterval = 60 * 2; // (frame rate * seconds) var to set ball to default
 
 //var for goalie
-PVector goaliePos;
+PVector goaliePos = new PVector(380, 100);
 PImage[] goalieVarients;
-
+int goalieWidth = 60; // 
+int goalieHeight = 120;
 //classes 
 
 SoccerNet net;
@@ -33,17 +34,18 @@ void setup(){
   // vectors 
   PVector ballPos = new PVector(400, 300); 
   PVector defaultBallPos = new PVector(400, 300);
-  PVector goaliePos = new PVector(400, 200);
+ 
   
   goalieVarients = new PImage[4];
   /*  
            goalie image key
-           
-    goalie Idle       -> 0
-    goalie high left  -> 1
-    goalie low left   -> 2
-    goalie high right -> 3
-    goalie low right  -> 4 
+          animation   |   # |   width/height
+    ----------------------------------------------
+    goalie Idle       |  0  |  60w 120h
+    goalie high left  |  1  |
+    goalie low left   |  2  |
+    goalie high right |  3  |
+    goalie low right  |  4  |
  
   */
   
@@ -58,7 +60,7 @@ void setup(){
   //init classes
   net = new SoccerNet(netLeft, netRight, netTop, netBottom, netWidth, netHeight);
   ball = new SoccerBall(ballPos, defaultBallPos);
-  goalie = new Goalie(goaliePos);
+  goalie = new Goalie(goaliePos, goalieVarients, goalieWidth, goalieHeight);
   
 }
 void draw(){
@@ -73,26 +75,53 @@ void draw(){
   // draw the ball;
   ball.drawBall();
   // draw goalie
+  goalie.drawGoalie();
   
-  
-  //set ball pos back to og after shot
+  //set ball and goalie pos/size back to og after shot
   if (!canShoot){
      if (frameCount % shotInterval == 0){
        ball.setDefaultPos();
+       goalie.resetGoalie();
+       goalie.setVarient(0);
+       goalieHeight = 120;
+       goalieWidth = 60;
        canShoot = true;
        }
      }
   }
-}
+
 void mousePressed(){
   // checks if player can shoot
   if (canShoot){
     ball.moveBall(mouseX, mouseY); //move ball location to mouse location
-    
     canShoot = false; // stop shooting
+    
     //check if mouse is within net range 
-    if (mouseX > netLeft+2 && mouseX < netRight+2 && mouseY > netTop+2 && mouseY < netBottom-2 && canShoot == true){
-       println("Goal");
+    if (mouseX > netLeft+2 && mouseX < netRight+2 && mouseY > netTop+2 && mouseY < netBottom-2){
+       if (goalie.goalSaved()){ // did goalie save the ball
+         if (mouseX < width/2){ // left 
+           if (mouseY < netHeight/2){ // top left
+               goalieWidth = 120; // set new width
+               goalieHeight = 120; // set new heigh
+               goalie.setVarient(1); //set to top varient
+               goalie.moveGoalie(mouseX, mouseY-30);               
+           } else {
+               goalie.setVarient(2); // bottom left
+               goalieWidth = 120; // new width 
+               goalieHeight = 80; // new height 
+               goalie.moveGoalie(mouseX, mouseY-40);
+             }
+           }
+          println("saved");
+         } else {
+           //move goalie randomly
+           println("goal");
+         }
+        
+       
+       
+         
+       }
      
     } else {
        println("missed"); // player misses the net
