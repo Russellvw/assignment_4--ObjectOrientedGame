@@ -6,14 +6,22 @@ float netLeft = 150;
 float netRight = 650;
 float netTop= 20;
 float netBottom = 200;
+
 // var for ball
 PVector ballPos;
 PVector defaultBallPos;
 boolean canShoot = true; // can the player shoot
 int shotInterval = 60 * 2; // (frame rate * seconds) var to set ball to default
+
+//var for goalie
+PVector goaliePos;
+PImage[] goalieVarients;
+
 //classes 
+
 SoccerNet net;
 SoccerBall ball;
+Goalie goalie;
 
 // Misc Variables
 PVector mPos; // mouse Position vector
@@ -25,12 +33,33 @@ void setup(){
   // vectors 
   PVector ballPos = new PVector(400, 300); 
   PVector defaultBallPos = new PVector(400, 300);
+  PVector goaliePos = new PVector(400, 200);
+  
+  goalieVarients = new PImage[4];
+  /*  
+           goalie image key
+           
+    goalie Idle       -> 0
+    goalie high left  -> 1
+    goalie low left   -> 2
+    goalie high right -> 3
+    goalie low right  -> 4 
+ 
+  */
+  
+  //load each varient
+  for (int i = 0; i < goalieVarients.length; i++){
+    goalieVarients[i] = loadImage("goalie" + i + ".png");
+  }
+  
+  
+  
   
   //init classes
   net = new SoccerNet(netLeft, netRight, netTop, netBottom, netWidth, netHeight);
   ball = new SoccerBall(ballPos, defaultBallPos);
-
-
+  goalie = new Goalie(goaliePos);
+  
 }
 void draw(){
   background(#A5F5FF); // sky colour
@@ -43,6 +72,8 @@ void draw(){
   net.drawNet();
   // draw the ball;
   ball.drawBall();
+  // draw goalie
+  
   
   //set ball pos back to og after shot
   if (!canShoot){
