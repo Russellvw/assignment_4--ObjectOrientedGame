@@ -1,7 +1,18 @@
 class SoccerNet {
+   float netLeft;
+   float netRight;
+   float netTop;
+   float netBottom;
+   float netWidth;
+   float netHeight;
    
-   SoccerNet(float netLeft, float netRight, float netTop, float netBottom, float netWidth, float netHeight) {
-    
+   SoccerNet(float left, float right, float top, float bottom, float nWidth, float nHeight) {
+     netLeft = left;
+     netRight = right;
+     netTop = top;
+     netBottom = bottom;
+     netWidth = nWidth;
+     netHeight = nHeight;
   }
   void drawNet(){
       //net
