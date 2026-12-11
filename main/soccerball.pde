@@ -1,10 +1,15 @@
 class SoccerBall {
   
+  //vectors
+  
   PVector velocity;
-  PVector pos = new PVector(0, 0);
-  SoccerBall(PVector ballPosition){ 
-    pos.add(ballPosition);
-    
+  //only work if set here for some reason
+  PVector pos = new PVector();
+  PVector defaultPos = new PVector();
+  
+  SoccerBall(PVector currentBallPosition, PVector defaultBallPosition){ 
+    pos.set(currentBallPosition);
+    defaultPos.set(defaultBallPosition);
   
   
     
@@ -20,6 +25,13 @@ class SoccerBall {
   float getBallYPos(){
     return pos.y;
   }
-  
+  void moveBall(float x, float y){
+    pos.set(x, y);
+    drawBall();
+    //pos.set(newPos);
+  }
+  void setDefaultPos(){
+    pos.set(defaultPos);
+  }
     
 }
