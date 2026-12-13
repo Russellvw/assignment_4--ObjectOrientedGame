@@ -1,22 +1,23 @@
 class SoccerBall {
   
-  //vectors
+ 
   
   PVector velocity;
-  //only work if set here for some reason
+  
   PVector pos = new PVector();
   PVector defaultPos = new PVector();
+  float opacity;
   
-  SoccerBall(PVector currentBallPosition, PVector defaultBallPosition){ 
+  SoccerBall(PVector currentBallPosition, PVector defaultBallPosition, float ballOpacity){ 
     pos.set(currentBallPosition);
     defaultPos.set(defaultBallPosition);
-  
+    opacity = ballOpacity;
   
     
   }
   
   void drawBall(){
-    fill(255);
+    fill(255, opacity);
     ellipse(pos.x, pos.y, 40, 40);
   }
   float getBallXPos(){
@@ -30,8 +31,12 @@ class SoccerBall {
     drawBall();
     //pos.set(newPos);
   }
-  void setDefaultPos(){
+  void setDefaultPos(){ // return ball to default position
     pos.set(defaultPos);
   }
+  void changeOpacity(float newOpacity){
+    opacity = newOpacity;
+  }
+  
     
 }

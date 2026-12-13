@@ -1,6 +1,7 @@
 // player score
 int score = 0;
 boolean gameOver = false;
+
 // variables for net 
 float netWidth = 500;
 float netHeight = 180; 
@@ -10,11 +11,15 @@ float netTop= 20;
 float netBottom = 200;
 
 // var for ball
+float shotBallOpacity = 255; // main ball opacity
 PVector ballPos;
 PVector defaultBallPos;
 boolean canShoot = true; // can the player shoot
 int shotInterval = 60 * 2; // (frame rate * seconds) var to set ball to default
-
+PVector scoreBallDistApart;
+PVector scoreBallPos; // left most shown position
+PVector defaultScorePos;
+float[] scoreBallOpacity = {255, 255, 255};
 //var for goalie
 float rdnmVarient;
 PVector goaliePos = new PVector(380, 100);
@@ -23,7 +28,7 @@ int goalieWidth = 60; //
 int goalieHeight = 120;
 
 //classes 
-
+SoccerBall[] scoreBalls; // the score for player missed/shown
 SoccerNet net;
 SoccerBall ball;
 Goalie goalie;
@@ -36,10 +41,14 @@ void setup(){
   
   
   // vectors 
-  PVector ballPos = new PVector(400, 300); 
-  PVector defaultBallPos = new PVector(400, 300);
- 
+  ballPos = new PVector(400, 300); 
+  defaultBallPos = new PVector(400, 300);
+  scoreBallPos = new PVector(50, 360);
+  defaultScorePos = new PVector(50, 360);
+  scoreBallDistApart = new PVector(50, 0);
+  //arrays
   
+  scoreBalls = new SoccerBall[3];
   goalieVarients = new PImage[5];
   /*  
            goalie image key
@@ -58,15 +67,22 @@ void setup(){
     goalieVarients[i] = loadImage("goalie" + i + ".png");
   }
   
-  
-  
-  
   //init classes
   net = new SoccerNet(netLeft, netRight, netTop, netBottom, netWidth, netHeight);
-  ball = new SoccerBall(ballPos, defaultBallPos);
+  ball = new SoccerBall(ballPos, defaultBallPos, shotBallOpacity);
   goalie = new Goalie(goaliePos, goalieVarients, goalieWidth, goalieHeight);
   
+  for (int i = 0; i < scoreBalls.length; i++){ // load scoreballs
+      scoreBalls[i] = new SoccerBall(scoreBallPos, defaultScorePos, scoreBallOpacity[i]);  
+      scoreBallPos.add(scoreBallDistApart);
+  }
+  
 }
+
+
+
+
+
 void draw(){
   background(#A5F5FF); // sky colour
   fill(#5AAF5B);
@@ -80,10 +96,13 @@ void draw(){
   ball.drawBall();
   // draw goalie
   goalie.drawGoalie();
-  
-  //set ball and goalie pos/size back to og after shot
+  // draw scoreballs
+  for (int i = 0; i< scoreBalls.length; i++){ 
+    scoreBalls[i].drawBall();
+  }
+  //set ball and goalie pos/size back to og after shot 
   if (!canShoot){
-     if (frameCount % shotInterval == 0){
+     if (frameCount % shotInterval == 0){ //after certain # of time
        ball.setDefaultPos();
        goalie.resetGoalie();
        goalie.setVarient(0);
@@ -94,6 +113,9 @@ void draw(){
      }
   }
 
+
+
+
 void mousePressed(){
   // checks if player can shoot
   if (canShoot && !gameOver){
@@ -101,19 +123,19 @@ void mousePressed(){
     ball.moveBall(mouseX, mouseY); //move ball location to mouse location
     canShoot = false; // stop shooting
     
-    //check if mouse is within net range 
-    if (mouseX > netLeft+2 && mouseX < netRight+2 && mouseY > netTop+2 && mouseY < netBottom-2){
-       if (goalie.goalSaved()){ // did goalie save the ball
+    
+    if (mouseX > netLeft+2 && mouseX < netRight+2 && mouseY > netTop+2 && mouseY < netBottom-2){ //check if mouse is within net range 
+       if (goalie.goalSaved()){ // goalie saved the ball
          if (mouseX < width/2){ // left 
            if (mouseY < netHeight/2){ // top left
-               goalieWidth = 120; // set new width
-               goalieHeight = 120; // set new heigh
+               goalieWidth = 120; //  new width
+               goalieHeight = 120; //  new heigh
                goalie.setVarient(1); //set to top varient
                goalie.moveGoalie(mouseX, mouseY-30);               
            } else {
-               goalie.setVarient(2); // bottom left
-               goalieWidth = 120; // new width 
-               goalieHeight = 80; // new height 
+               goalie.setVarient(2); // bottom left varient
+               goalieWidth = 120; //  width 
+               goalieHeight = 80; //  height 
                goalie.moveGoalie(mouseX, mouseY-40);
              }
            } else { // right side
