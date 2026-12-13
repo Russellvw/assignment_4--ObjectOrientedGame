@@ -2,7 +2,7 @@
 int score = 0;
 int totalShotsRemaining = 2;
 boolean gameOver = false;
-
+boolean goalScored = false;
 // variables for net
 float netWidth = 500;
 float netHeight = 180;
@@ -46,31 +46,32 @@ SoccerBall ball;
 Goalie goalie;
 
 // Misc Variables
-PVector mPos; // mouse Position vector
 
+PVector targetLocation; //where ball should move
+boolean hasTarget = false;
 void setup() {
   size(800, 400);
 
-
+  targetLocation = new PVector();
   // vectors
-   // ball
+  // ball
   ballPos = new PVector(400, 300);          // ball
-  defaultBallPos = new PVector(400, 300);    
-   //score ball
+  defaultBallPos = new PVector(400, 300);
+  //score ball
   scoreBallPos = new PVector(50, 360);
   defaultScorePos = new PVector(50, 360);
   scoreBallDistApart = new PVector(50, 0);
-   //goalie 
-   goaliePos = new PVector(380, 150);
-   // sc: -- size = w, h
+  //goalie
+  goaliePos = new PVector(380, 150);
+  // sc: -- size = w, h
   scSize = new PVector(120, 80);
   scPos = new PVector(400, 100); // middle of screen
-  
+
   //arrays
 
   scoreBalls = new SoccerBall[3];
   scCards = new ScoreCards[3];
-  // images 
+  // images
   goalieVarients = new PImage[5];
   sc = new PImage[3];
   /*
@@ -85,36 +86,31 @@ void setup() {
    
    */
   // load each score varient
-  for (int i = 0;  i < sc.length; i++){
+  for (int i = 0; i < sc.length; i++) {
     sc[i] = loadImage("SC"+i+".png");
   }
   //load each goalie varient
   for (int i = 0; i < goalieVarients.length; i++) {
     goalieVarients[i] = loadImage("goalie" + i + ".png");
   }
-  
-  
-  
-  
+
+
+
+
 
   //init classes
   net = new SoccerNet(netLeft, netRight, netTop, netBottom, netWidth, netHeight);
   ball = new SoccerBall(ballPos, defaultBallPos, shotBallOpacity);
   goalie = new Goalie(goaliePos, goalieVarients, goalieWidth, goalieHeight);
-  
+
   for (int i = 0; i < scoreBalls.length; i++) { // load scoreballs
     scoreBalls[i] = new SoccerBall(scoreBallPos, defaultScorePos, scoreBallOpacity[i]);
     scoreBallPos.add(scoreBallDistApart);
   }
-  for (int i = 0; i < sc.length; i++){
-    
+  for (int i = 0; i < sc.length; i++) {
+
     scCards[i] = new ScoreCards(sc, scPos, scSize);
-    
   }
-  
-  
-    
-  
 }
 
 
@@ -130,12 +126,15 @@ void draw() {
 
   // draw the net;
   net.drawNet();
+
   // draw the ball;
+
   ball.drawBall();
+  ball.moveBall(targetLocation);
   // draw goalie
   goalie.drawGoalie();
   // draw scoreballs
-  
+
   for (int i = 0; i< scoreBalls.length; i++) {
     scoreBalls[i].drawBall();
   }
@@ -144,6 +143,10 @@ void draw() {
     scCards[i].displayCard();
   }
   //set ball and goalie pos/size back to og after shot unless no shots left
+
+  //if (hasTarget){
+
+
   if (!canShoot && totalShotsRemaining >= 0) {
     if (frameCount % shotInterval == 0) { //after certain # of time
       ball.setDefaultPos();
@@ -152,39 +155,42 @@ void draw() {
       goalieHeight = 120;
       goalieWidth = 60;
       canShoot = true;
-      
+
       scCards[0].setOpacity(0);
-      
-      
+      ball.reset();
     }
-  
-    
-  } 
-  else if (totalShotsRemaining < 0){ // end of game
+  } else if (totalShotsRemaining < 0) { // end of game
     if (frameCount % shotInterval == 0) { //after certain # of time
-      gameOver = true; 
+      gameOver = true;
       ball.setDefaultPos();
       goalie.resetGoalie();
       goalie.setVarient(0);
-      goalieHeight = 120;  
+      goalieHeight = 120;
       goalieWidth = 60;
       ball.changeOpacity(0);
       scCards[0].setOpacity(0);
-      
+      ball.moveBall(defaultBallPos);
+      ball.reset();
     }
-    
-    
   }
-  if (gameOver == true){
-    
-    if (score > 1){ // win
-        
-        scCards[1].setOpacity(255);
-        scCards[1].setWidthAndHeight(120,50);
-        } else {  // lose
-        scCards[2].setWidthAndHeight(120,40);
-        scCards[2].setOpacity(255);
-        }
+
+  hasTarget=false;
+  //}
+  if (goalScored) {
+    scCards[0].setOpacity(255);
+    score++;
+    goalScored = false;
+  }
+  if (gameOver == true) {
+
+    if (score > 1) { // win
+
+      scCards[1].setOpacity(255);
+      scCards[1].setWidthAndHeight(120, 50);
+    } else {  // lose
+      scCards[2].setWidthAndHeight(120, 40);
+      scCards[2].setOpacity(255);
+    }
   }
 }
 
@@ -194,9 +200,15 @@ void draw() {
 void mousePressed() {
   // checks if player can shoot
   if (canShoot && !gameOver) {
+    targetLocation.set(mouseX, mouseY);
+    hasTarget = true;
 
-    ball.moveBall(mouseX, mouseY); //move ball location to mouse location
+    ball.moveBall(targetLocation); //move ball location to mouse location
+    ball.setMovement(true);
+
+
     canShoot = false; // stop shooting
+
 
 
     if (mouseX > netLeft+2 && mouseX < netRight+2 && mouseY > netTop+2 && mouseY < netBottom-2) { //check if mouse is within net range
@@ -238,18 +250,48 @@ void mousePressed() {
 
         println("saved");
       } else { // player scored
-        scCards[0].setOpacity(255);
-        score++;
-        
+        goalScored = true;
       }
     } else { //missed the net
       println("missed");
     }
-  // REMOVE SCORE BALL
-  scoreBalls[totalShotsRemaining].changeOpacity(0);
-  totalShotsRemaining--;
-  println(totalShotsRemaining);
-  
-  
+    // REMOVE SCORE BALL
+    scoreBalls[totalShotsRemaining].changeOpacity(0);
+    totalShotsRemaining--;
+    println(totalShotsRemaining);
+  } else if (gameOver) {
+    resetGame();
+  }
+}
+void resetGame() {
+
+  score = 0;
+  totalShotsRemaining = 2;
+  gameOver = false;
+  goalScored = false;
+  canShoot = true;
+  hasTarget = false;
+
+
+  targetLocation.set(defaultBallPos);
+  ball.setDefaultPos();
+  ball.reset();
+  ball.setMovement(false);
+  ball.changeOpacity(255);
+
+
+  goalie.resetGoalie();
+  goalie.setVarient(0);
+  goalieWidth = 60;
+  goalieHeight = 120;
+
+
+  for (int i = 0; i < scoreBalls.length; i++) {
+    scoreBalls[i].changeOpacity(255);
+  }
+
+
+  for (int i = 0; i < scCards.length; i++) {
+    scCards[i].setOpacity(0);
   }
 }
