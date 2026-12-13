@@ -1,4 +1,6 @@
-
+// player score
+int score = 0;
+boolean gameOver = false;
 // variables for net 
 float netWidth = 500;
 float netHeight = 180; 
@@ -14,6 +16,7 @@ boolean canShoot = true; // can the player shoot
 int shotInterval = 60 * 2; // (frame rate * seconds) var to set ball to default
 
 //var for goalie
+float rdnmVarient;
 PVector goaliePos = new PVector(380, 100);
 PImage[] goalieVarients;
 int goalieWidth = 60; // 
@@ -36,12 +39,12 @@ void setup(){
   PVector defaultBallPos = new PVector(400, 300);
  
   
-  goalieVarients = new PImage[4];
+  goalieVarients = new PImage[5];
   /*  
            goalie image key
-          animation   |   # |   width/height
-    ----------------------------------------------
-    goalie Idle       |  0  |  60w 120h
+          animation   |   # | 
+    -------------------------
+    goalie Idle       |  0  |  
     goalie high left  |  1  |
     goalie low left   |  2  |
     goalie high right |  3  |
@@ -92,7 +95,8 @@ void draw(){
 
 void mousePressed(){
   // checks if player can shoot
-  if (canShoot){
+  if (canShoot && !gameOver){
+    
     ball.moveBall(mouseX, mouseY); //move ball location to mouse location
     canShoot = false; // stop shooting
     
@@ -111,10 +115,37 @@ void mousePressed(){
                goalieHeight = 80; // new height 
                goalie.moveGoalie(mouseX, mouseY-40);
              }
+           } else { // right side
+             if (mouseY < netHeight/2) {
+               goalieWidth = 120; // set new width
+               goalieHeight = 120; // set new heigh
+               goalie.setVarient(3); //set to top right varient
+               goalie.moveGoalie(mouseX-120, mouseY-30);      
+             } else {
+               goalie.setVarient(4); // bottom right
+               goalieWidth = 120; // new width 
+               goalieHeight = 80; // new height 
+               goalie.moveGoalie(mouseX- 120, mouseY-40);
+             }
            }
-          println("saved");
-         } else {
-           //move goalie randomly
+             
+           println("saved");
+         } else { // goal is scored
+             rdnmVarient = random(1, 4);
+             goalie.setVarient(int(rdnmVarient));
+             if (rdnmVarient == 1){ //goalie to varient 1
+               goalieWidth = 120;
+               goalieHeight = 120; 
+               
+               goalie.moveGoalie(random(160, 640), random(200, 30)-30); // move goalie randomly
+             }
+             if (rdnmVarient == 2){
+               goalie.moveGoalie(random(160, 640), random(200, 30)-40);
+               goalieWidth = 120; 
+               goalieHeight = 80; 
+               
+             }
+            
            println("goal");
          }
         
@@ -127,4 +158,3 @@ void mousePressed(){
        println("missed"); // player misses the net
     }
   }
-}
