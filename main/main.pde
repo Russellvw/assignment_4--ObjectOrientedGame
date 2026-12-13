@@ -238,7 +238,7 @@ void mousePressed() {
 
         println("saved");
       } else { // player scored
-        goalie.diveRandom(netLeft, netRight, netTop, netBottom);
+        goalie.diveRandom(netLeft, netRight, netTop, netBottom, ballPos);
         scCards[0].setOpacity(255);
         score++;
         
