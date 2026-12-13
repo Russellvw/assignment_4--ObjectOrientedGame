@@ -198,8 +198,8 @@ void mousePressed() {
     ball.moveBall(mouseX, mouseY); //move ball location to mouse location
     canShoot = false; // stop shooting
 
-
-    if (mouseX > netLeft+2 && mouseX < netRight+2 && mouseY > netTop+2 && mouseY < netBottom-2) { //check if mouse is within net range
+     //check if mouse is within net range
+    if (mouseX > netLeft+2 && mouseX < netRight+2 && mouseY > netTop+2 && mouseY < netBottom-2) {
 
       if (goalie.goalSaved()) { // goalie saved the ball
 
@@ -238,6 +238,7 @@ void mousePressed() {
 
         println("saved");
       } else { // player scored
+        goalie.diveRandom(netLeft, netRight, netTop, netBottom);
         scCards[0].setOpacity(255);
         score++;
         

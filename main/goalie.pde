@@ -1,5 +1,7 @@
 class Goalie {
   PVector pos = new PVector();
+ 
+  
   boolean saving;
   PImage[] goalie;
   int varient; 
@@ -11,6 +13,7 @@ class Goalie {
   Goalie(PVector goaliePos, PImage[] img, int goalieWidth, int goalieHeight){
     goalie = img;
     pos.set(goaliePos);
+    
     
     varient = 0; //set default to idle 
     gWidth = goalieWidth;
@@ -41,7 +44,36 @@ class Goalie {
     }
     
   }
-  
+  //on goalie missing the ball jump in random direction
+  void diveRandom(float left, float right, float top, float bottom){
+    float randX = random(left+60, right-60); // x value
+    float randY = random(top + 30, bottom - 30); // y value 
+    
+    //change sprite
+    if (randX < (left-right)/2){ // left side
+      if (randY <(top+bottom)/2){ //bottom
+         setVarient(1);
+         goalieWidth = 120;
+         goalieHeight = 120;
+      } else {
+         setVarient(2);
+         goalieWidth = 120;
+         goalieHeight = 80;
+      }
+    } else {
+      if (randY < (top + bottom)/2){
+        setVarient(3);
+        goalieWidth = 120;
+        goalieHeight = 120;
+      } else {
+        setVarient(4);
+        goalieWidth = 120;
+        goalieHeight = 80;
+      }
+    
+    }
+   
+  }
   
   void resetGoalie(){
     pos.x = 380;
