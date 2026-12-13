@@ -21,6 +21,7 @@ PVector goaliePos = new PVector(380, 100);
 PImage[] goalieVarients;
 int goalieWidth = 60; // 
 int goalieHeight = 120;
+
 //classes 
 
 SoccerNet net;
@@ -130,22 +131,7 @@ void mousePressed(){
            }
              
            println("saved");
-         } else { // goal is scored
-             rdnmVarient = random(1, 4);
-             goalie.setVarient(int(rdnmVarient));
-             if (rdnmVarient == 1){ //goalie to varient 1
-               goalieWidth = 120;
-               goalieHeight = 120; 
-               
-               goalie.moveGoalie(random(160, 640), random(200, 30)-30); // move goalie randomly
-             }
-             if (rdnmVarient == 2){
-               goalie.moveGoalie(random(160, 640), random(200, 30)-40);
-               goalieWidth = 120; 
-               goalieHeight = 80; 
-               
-             }
-            
+         
            println("goal");
          }
         
