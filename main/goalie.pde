@@ -45,12 +45,12 @@ class Goalie {
     
   }
   //on goalie missing the ball jump in random direction
-  void diveRandom(float left, float right, float top, float bottom){
+  void diveRandom(float left, float right, float top, float bottom,PVector ballPosition){
     float randX = random(left+60, right-60); // x value
     float randY = random(top + 30, bottom - 30); // y value 
     
     //change sprite
-    if (randX < (left-right)/2){ // left side
+    if (randX < width/2){ // left side
       if (randY <(top+bottom)/2){ //bottom
          setVarient(1);
          goalieWidth = 120;
@@ -72,7 +72,7 @@ class Goalie {
       }
     
     }
-   
+   moveGoalie(randX, randY);
   }
   
   void resetGoalie(){
