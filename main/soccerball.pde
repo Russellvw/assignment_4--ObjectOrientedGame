@@ -17,6 +17,7 @@ class SoccerBall {
   }
   
   void drawBall(){
+    noStroke();
     fill(255, opacity);
     ellipse(pos.x, pos.y, 40, 40);
   }
