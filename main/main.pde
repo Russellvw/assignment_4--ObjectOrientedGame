@@ -72,17 +72,18 @@ void setup() {
   scoreBalls = new SoccerBall[3];
   scCards = new ScoreCards[3];
   // images
-  goalieVarients = new PImage[5];
+  goalieVarients = new PImage[11];
   sc = new PImage[3];
   /*
    goalie image key
    animation   |   # |
-   -------------------------
-   goalie Idle       |  0  |
-   goalie high left  |  1  |
-   goalie low left   |  2  |
-   goalie high right |  3  |
-   goalie low right  |  4  |
+   idle  1
+   move left 1, 2, 3
+   dive high left 4
+   dive low right 5
+   move right 6, 7, 8
+   dive high right 9
+   dive low right 10
    
    */
   // load each score varient
@@ -132,6 +133,8 @@ void draw() {
   ball.drawBall();
   ball.moveBall(targetLocation);
   // draw goalie
+  //goalie.drawGoalie();
+  goalie.updateGoalie();
   goalie.drawGoalie();
   // draw scoreballs
 
@@ -202,82 +205,72 @@ void mousePressed() {
   if (canShoot && !gameOver) {
     targetLocation.set(mouseX, mouseY);
     hasTarget = true;
-
-    ball.moveBall(targetLocation); //move ball location to mouse location
     ball.setMovement(true);
-
+    ball.moveBall(targetLocation); //move ball location to mouse location
+    
 
     canShoot = false; // stop shooting
 
 
-     //check if mouse is within net range
+    //check if mouse is within net range
     if (mouseX > netLeft+2 && mouseX < netRight+2 && mouseY > netTop+2 && mouseY < netBottom-2) {
+      //check if mouse is within net range
+        if (goalie.goalSaved()) { // goalie saved the ball
+          
+          if (mouseX < width/2) { // ball on left side of net
+
+            if (mouseY < netHeight/2) { // top left
 
 
+              goalieWidth = 120; //  new width
+              goalieHeight = 120; //  new heigh
+              goalie.moveGoalie(mouseX +60, mouseY+ 15);
+              goalie.setVarient(1); //set to top varient
+              
+              
+            } else { // bottom left
 
+              goalieWidth = 120; //  width
+              goalieHeight = 60; //  height
+              goalie.moveGoalie(mouseX+60, mouseY-50);
+              goalie.setVarient(2); // bottom left varient
+              
+            }
+          } else { // right side
 
-    if (mouseX > netLeft+2 && mouseX < netRight+2 && mouseY > netTop+2 && mouseY < netBottom-2) { //check if mouse is within net range
+            if (mouseY < netHeight/2) { // ball top right
 
+              goalieWidth = 120; // set new width
+              goalieHeight = 120; // set new heigh
+              goalie.moveGoalie(mouseX-60, mouseY +15);
+              goalie.setVarient(3); //set to top right varient
+              
+            } else { // bottom top right
 
-      if (goalie.goalSaved()) { // goalie saved the ball
-
-        if (mouseX < width/2) { // ball on left side of net
-
-          if (mouseY < netHeight/2) { // top left
-
-
-            goalieWidth = 120; //  new width
-            goalieHeight = 120; //  new heigh
-            goalie.setVarient(1); //set to top varient
-            goalie.moveGoalie(mouseX+60, mouseY+15);
-          } else { // bottom left
-
-            goalie.setVarient(2); // bottom left varient
-            goalieWidth = 120; //  width
-            goalieHeight = 80; //  height
-            goalie.moveGoalie(mouseX+60, mouseY);
+              
+              goalieWidth = 120; // new width
+              goalieHeight = 60; // new height
+              goalie.moveGoalie(mouseX-60, mouseY-50);
+              goalie.setVarient(4); // bottom right
+              
+            }
           }
-        } else { // right side
 
-          if (mouseY < netHeight/2) { // ball top right
+          println("saved");
+        } else { // player scored
 
-            goalieWidth = 120; // set new width
-            goalieHeight = 120; // set new heigh
-            goalie.setVarient(3); //set to top right varient
-            goalie.moveGoalie(mouseX-60, mouseY+15);
-          } else { // not top right
+          goalie.diveRandom(netLeft, netRight, netTop, netBottom, targetLocation);
+          goalScored = true;
 
-            goalie.setVarient(4); // bottom right
-            goalieWidth = 120; // new width
-            goalieHeight = 80; // new height
-            goalie.moveGoalie(mouseX-60, mouseY);
-          }
         }
-
-        println("saved");
-      } else { // player scored
-
-
-        goalie.diveRandom(netLeft, netRight, netTop, netBottom, ballPos);
-        scCards[0].setOpacity(255);
-        score++;
-        
-
-        goalScored = true;
-
-
-        goalScored = true;
-
+      } else { //missed the net
+        println("missed");
       }
-    } else { //missed the net
-      println("missed");
-    }
-    // REMOVE SCORE BALL
-    scoreBalls[totalShotsRemaining].changeOpacity(0);
-    totalShotsRemaining--;
-    println(totalShotsRemaining);
-    }
-   
+      // REMOVE SCORE BALL
+      scoreBalls[totalShotsRemaining].changeOpacity(0);
+      totalShotsRemaining--;
+      println(totalShotsRemaining);
+    
   } else if (gameOver) {
     resetGame();
   }

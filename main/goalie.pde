@@ -3,7 +3,7 @@ class Goalie {
   PVector randPos = new PVector(); // on miss
   PVector velocity = new PVector(0, 0); // speed of movement
   PVector target = new PVector();
-
+  PVector speed = new PVector(12, 0);
 
   PImage[] goalie;
   int varient;
@@ -14,22 +14,22 @@ class Goalie {
 
 
   boolean isJumping;
-  boolean isMoving;
+  boolean moving;
   // animation stuff
   int[][] moveSequences = {
     {0}, // idle (0)
     {1, 2, 3, 4}, // hight left (1)
-    {1, 2, 3, 4}, // low left (2)
+    {1, 2, 3, 5}, // low left (2)
     {6, 7, 8, 9}, // high right (3)
     {6, 7, 8, 10}  // low right (4)
   };
   int moveType = 0; // see above far right numbers
 
-  boolean moving;
 
   int currentStep;
   int timer; // timer for animations
   int delay = 4; // only ever 4 draw frames
+  int steps;
   // class heading (keep loosin this)
   Goalie(PVector goaliePos, PImage[] img, int goalieWidth, int goalieHeight) {
     goalie = img;
@@ -48,10 +48,10 @@ class Goalie {
     timer = 0;
 
     if (chosen == 0) { // idle
-      isMoving = false;
+      moving = false;
       varient = 0;
     } else {  // not idle
-      isMoving = true;
+      moving = true;
       varient = moveSequences[moveType][0];
     }
     if (chosen == 2 || chosen == 4) { // lowers sprite for diving
@@ -62,30 +62,47 @@ class Goalie {
 
 
 
-  void setMovement(boolean movement) {
-    moving = movement;
-  }
+ 
   void moveGoalie(float x, float y) {
     target.set(x, y);
-    isMoving = true;
+    isJumping = true;
   }
 
   void updateGoalie() {
-    if (isMoving) {
+    if (moving) {
       timer++;
-      if (timer >= delay) {
+      if (timer >= delay) { 
+        timer = 0;  //reset Timer
         if (currentStep < moveSequences[moveType].length - 1) {
           currentStep++;
           varient = moveSequences[moveType][currentStep];
         } else {
+          moving = false;
         }
-        moving = false;
+      }
+    }
+
+    if (isJumping) {
+      steps = 0;
+      int maxSteps = 8;
+      float stepSpeed = speed.x / maxSteps;
+
+      float distance = dist(pos.x, pos.y, target.x, target.y);
+
+      while (distance > 1 && steps < maxSteps) {
+        velocity.set(((target.x - pos.x)/distance)*stepSpeed, ((target.y - pos.y)/distance)*stepSpeed);
+        pos.add(velocity);
+        distance = dist(pos.x, pos.y, target.x, target.y);
+        steps++;
+      }
+      if (distance <= stepSpeed){
+        pos.set(target);
+        velocity.set(0, 0);
       }
     }
   }
-
   boolean goalSaved() {
-    float gen = random(0, 3);
+    float gen = random(0, 0);
     if (int(gen) == 0) { // saved if gen is 1
       return true;  // returns true if saved
     } else {
@@ -127,14 +144,14 @@ class Goalie {
       }
     }
   }
- 
+
 
   void resetGoalie() {
     pos.set(baseXPos, baseYPos);
     target.set(baseXPos, baseYPos);
     velocity.set(0, 0);
     isJumping = false;
-    isMoving = false;
+    moving = false;
     moveType = 0;
     currentStep = 0;
     timer = 0;

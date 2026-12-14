@@ -54,7 +54,7 @@ class SoccerBall {
         
         steps++;
       }
-      if (distance <= stepSpeed){
+      if (distance <= stepSpeed){ // lower speed
         pos.set(target);
         velocity.set(0, 0);
       }
