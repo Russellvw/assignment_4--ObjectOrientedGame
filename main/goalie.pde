@@ -102,7 +102,7 @@ class Goalie {
     }
   }
   boolean goalSaved() {
-    float gen = random(0, 0);
+    float gen = random(0, 2);
     if (int(gen) == 0) { // saved if gen is 1
       return true;  // returns true if saved
     } else {
