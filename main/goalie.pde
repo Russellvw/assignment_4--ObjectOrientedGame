@@ -19,12 +19,36 @@ class Goalie {
     gWidth = goalieWidth;
     gHeight = goalieHeight;
   }
+<<<<<<< HEAD
   void setVarient(int chosen) {
 
     varient = chosen;
     if (chosen == 2 || chosen == 4) { // lowers goalie sprite
       pos.y += 50;
     } else {
+=======
+  void setVarient(int chosen){
+     
+     varient = chosen;
+     if (chosen == 2 || chosen == 4){ // lowers goalie sprite
+       pos.y += 50;
+     }
+     else {
+       
+     }
+  }
+  void moveGoalie(float posX, float posY){
+     pos.set(posX, posY); 
+  }
+  
+  
+  boolean goalSaved(){
+    float gen = random(0, 2);
+    if (int(gen) == 0){ // saved if gen is 1
+       return true;  // returns true if saved
+    } else { 
+       return false; // returns false if not saved
+>>>>>>> ball-Animations
     }
   }
   void moveGoalie(float posX, float posY) {
