@@ -209,15 +209,15 @@ void mousePressed() {
 
     canShoot = false; // stop shooting
 
-<<<<<<< HEAD
+
      //check if mouse is within net range
     if (mouseX > netLeft+2 && mouseX < netRight+2 && mouseY > netTop+2 && mouseY < netBottom-2) {
-=======
+
 
 
 
     if (mouseX > netLeft+2 && mouseX < netRight+2 && mouseY > netTop+2 && mouseY < netBottom-2) { //check if mouse is within net range
->>>>>>> ball-Animations
+
 
       if (goalie.goalSaved()) { // goalie saved the ball
 
@@ -256,18 +256,18 @@ void mousePressed() {
 
         println("saved");
       } else { // player scored
-<<<<<<< HEAD
-<<<<<<< HEAD
+
+
         goalie.diveRandom(netLeft, netRight, netTop, netBottom, ballPos);
         scCards[0].setOpacity(255);
         score++;
         
-=======
+
         goalScored = true;
->>>>>>> ball-Animations
-=======
+
+
         goalScored = true;
->>>>>>> ball-Animations
+
       }
     } else { //missed the net
       println("missed");
@@ -276,6 +276,8 @@ void mousePressed() {
     scoreBalls[totalShotsRemaining].changeOpacity(0);
     totalShotsRemaining--;
     println(totalShotsRemaining);
+    }
+   
   } else if (gameOver) {
     resetGame();
   }
